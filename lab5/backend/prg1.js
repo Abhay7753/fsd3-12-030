@@ -19,7 +19,7 @@ app.get("/products", (req, res) => {
   const product = {
     id: 1,
     name: "Mobile",
-    price: 25000,
+    price: 2500000,
   };
   res.send(product);
 });

@@ -1,0 +1,13 @@
+{
+  "name": "mt1-labexam",
+  "version": "1.0.0",
+  "description": "Shopping Cart Management",
+  "main": "httpServer.js",
+  "scripts": {
+    "s tart": "node httpServer.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "express": "^5.3.0"
+  }
+}

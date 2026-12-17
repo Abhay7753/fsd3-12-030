@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lab 5 Frontend</title>
+  </head>
+  <body>
+    <main>
+      <h1>Lab 5 Server</h1>
+      <p>The frontend server is running successfully.</p>
+      <button id="status-button" type="button">Check Server</button>
+      <p id="status-message" role="status" aria-live="polite"></p>
+    </main>
+
+    <script>
+      const statusButton = document.querySelector("#status-button");
+      const statusMessage = document.querySelector("#status-message");
+
+      statusButton.addEventListener("click", () => {
+        statusMessage.textContent = "Server is reachable";
+      });
+    </script>
+  </body>
+</html>

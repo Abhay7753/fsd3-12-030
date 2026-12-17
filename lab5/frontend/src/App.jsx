@@ -56,7 +56,7 @@ export default function App() {
   const [status, setStatus] = useState("");
 
   return (
-    <div className="app">
+    <div className="app min-h-screen">
       <header className="site-header">
         <nav className="nav" aria-label="Main navigation">
           <a className="brand" href="/">Lab 5</a>

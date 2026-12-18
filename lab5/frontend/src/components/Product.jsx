@@ -1,17 +1,28 @@
+import { useState } from "react";
+
 const priceFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
 });
 
 export default function Product({ product, isFavorite, onToggleFavorite }) {
+  const [imageError, setImageError] = useState(false);
+
   return (
     <article className="product-card">
-      <img
-        className="product-image"
-        src={product.image}
-        alt={product.name}
-        loading="lazy"
-      />
+      {imageError ? (
+        <div className="product-image product-image-fallback" role="img" aria-label={`${product.name} image unavailable`}>
+          Image unavailable
+        </div>
+      ) : (
+        <img
+          className="product-image"
+          src={product.image}
+          alt={product.name}
+          loading="lazy"
+          onError={() => setImageError(true)}
+        />
+      )}
       <div className="product-content">
         <div className="product-heading">
           <h3>{product.name}</h3>

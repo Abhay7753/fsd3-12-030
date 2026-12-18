@@ -45,6 +45,10 @@ export default function App() {
         }
 
         const result = await response.json();
+        if (!Array.isArray(result.data)) {
+          throw new Error("Invalid product API response");
+        }
+
         setProducts(result.data);
       } catch (error) {
         if (error.name !== "AbortError") {

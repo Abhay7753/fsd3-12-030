@@ -1,4 +1,4 @@
-export const peope = [
+export const legacyPeope = [
   {
     id: 1,
     name: "Aarav Sharma",
@@ -61,7 +61,7 @@ export const peope = [
   },
 ];
 
-export const products = [
+export const legacyProducts = [
   {
     id: 1,
     name: "Wireless Noise-Canceling Over-Ear Headphones",

@@ -1,38 +1,7 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import "./App.css";
 import MyButton from "./MyButton.jsx";
 import ProductList from "./components/ProductList.jsx";
-
-const products = [
-  {
-    id: 1,
-    name: "Wireless Noise-Canceling Over-Ear Headphones",
-    image: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=500&q=80",
-    price: 199.99,
-    description: "Active noise cancellation and high-fidelity audio for everyday listening.",
-  },
-  {
-    id: 2,
-    name: "Ergonomic Mechanical Keyboard",
-    image: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=500&q=80",
-    price: 129.5,
-    description: "A comfortable mechanical keyboard for work and play.",
-  },
-  {
-    id: 3,
-    name: "Ultra-Wide Gaming Monitor 34-Inch",
-    image: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=500&q=80",
-    price: 449,
-    description: "An ultra-wide display designed for immersive gaming and productivity.",
-  },
-  {
-    id: 4,
-    name: "Stainless Steel Smart Water Bottle",
-    image: "https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=500&q=80",
-    price: 42,
-    description: "A reusable stainless steel bottle for keeping hydrated on the go.",
-  },
-];
 
 const pages = [
   {
@@ -54,9 +23,61 @@ const pages = [
 
 export default function App() {
   const [status, setStatus] = useState("");
+  const [products, setProducts] = useState([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+  const [productsError, setProductsError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    async function loadProducts() {
+      setProductsLoading(true);
+      setProductsError("");
+
+      try {
+        const response = await fetch("/api/products", {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error(`Server returned ${response.status}`);
+        }
+
+        const result = await response.json();
+        setProducts(result.data);
+      } catch (error) {
+        if (error.name !== "AbortError") {
+          setProductsError("Could not load products. Start the Lab 5 backend on port 4444.");
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setProductsLoading(false);
+        }
+      }
+    }
+
+    loadProducts();
+    return () => controller.abort();
+  }, [reloadKey]);
+
+  async function checkServer() {
+    setStatus("Checking server...");
+
+    try {
+      const response = await fetch("/api/products");
+      if (!response.ok) {
+        throw new Error(`Server returned ${response.status}`);
+      }
+      setStatus("Frontend and backend are connected");
+    } catch {
+      setStatus("Backend is unavailable on port 4444");
+    }
+  }
 
   return (
     <div className="app min-h-screen">
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <header className="site-header">
         <nav className="nav" aria-label="Main navigation">
           <a className="brand" href="/">Lab 5</a>
@@ -68,7 +89,7 @@ export default function App() {
         </nav>
       </header>
 
-      <main>
+      <main id="main-content">
         <section className="hero" id="overview">
           <p className="eyebrow">Full Stack Lab</p>
           <h1>Frontend Workspace</h1>
@@ -96,7 +117,22 @@ export default function App() {
         <section className="section" id="products">
           <p className="eyebrow">From the backend product catalogue</p>
           <h2>Featured Products</h2>
-          <ProductList products={products} />
+          {productsLoading ? (
+            <p className="empty-products" role="status">Loading products...</p>
+          ) : productsError ? (
+            <div className="product-error" role="alert">
+              <p>{productsError}</p>
+              <button
+                className="my-button"
+                type="button"
+                onClick={() => setReloadKey((current) => current + 1)}
+              >
+                Try Again
+              </button>
+            </div>
+          ) : (
+            <ProductList products={products} />
+          )}
         </section>
 
         <section className="section status-section" id="status">
@@ -104,7 +140,7 @@ export default function App() {
             <p className="eyebrow">Server status</p>
             <h2>Frontend is ready</h2>
           </div>
-          <MyButton onClick={() => setStatus("Frontend server is reachable")}>
+          <MyButton onClick={checkServer}>
             Check Server
           </MyButton>
           <p id="status-message" role="status" aria-live="polite">{status}</p>

@@ -3,7 +3,7 @@ const priceFormatter = new Intl.NumberFormat("en-US", {
   currency: "USD",
 });
 
-export default function Product({ product }) {
+export default function Product({ product, isFavorite, onToggleFavorite }) {
   return (
     <article className="product-card">
       <img
@@ -13,7 +13,18 @@ export default function Product({ product }) {
         loading="lazy"
       />
       <div className="product-content">
-        <h3>{product.name}</h3>
+        <div className="product-heading">
+          <h3>{product.name}</h3>
+          <button
+            className={`favorite-button${isFavorite ? " is-favorite" : ""}`}
+            type="button"
+            aria-label={`${isFavorite ? "Remove" : "Add"} ${product.name} ${isFavorite ? "from" : "to"} favorites`}
+            aria-pressed={isFavorite}
+            onClick={onToggleFavorite}
+          >
+            {isFavorite ? "Saved" : "Save"}
+          </button>
+        </div>
         <p>{product.description}</p>
         <strong className="product-price">
           {priceFormatter.format(product.price)}
